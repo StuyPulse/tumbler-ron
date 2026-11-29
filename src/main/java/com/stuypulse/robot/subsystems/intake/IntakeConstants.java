@@ -54,7 +54,7 @@ public interface IntakeConstants {
         SparkBaseConfig followerMotorConfig =
                 new SparkFlexConfig()
                         .apply(IntakeMotorConfig.leaderMotorConfig)
-                        .follow(IntakeMotorIds.LEADER_MOTOR);
+                        .follow(IntakeMotorIds.LEADER_MOTOR, true);
     }
 
     public interface IntakeMotorIds {
