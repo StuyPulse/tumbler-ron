@@ -76,14 +76,14 @@ public class Intake extends PeriodicSubsystem {
     }
 
     public Command stop() {
-        return run(() -> setState(IntakeState.STOP));
+        return runOnce(() -> setState(IntakeState.STOP));
     }
 
     public Command intake() {
-        return run(() -> setState(IntakeState.INTAKE));
+        return runOnce(() -> setState(IntakeState.INTAKE));
     }
 
     public Command outtake() {
-        return run(() -> setState(IntakeState.OUTTAKE));
+        return runOnce(() -> setState(IntakeState.OUTTAKE));
     }
 }
