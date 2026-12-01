@@ -20,7 +20,7 @@ public class Intake extends PeriodicSubsystem {
     private IntakeIOInputsAutoLogged inputs;
     private IntakeIOOutputs outputs;
 
-    @AutoLogOutput(key = "Intake/State")
+    @AutoLogOutput(key = "States/Intake")
     private IntakeState state;
 
     public enum IntakeState {
@@ -60,14 +60,15 @@ public class Intake extends PeriodicSubsystem {
 
         if (!GlobalSettings.EnabledSubsystems.INTAKE.get()) {
             runIntakeStop();
-            return;
+        } else {
+            switch (state) {
+                case STOP -> runIntakeStop();
+                case INTAKE -> runIntakeVoltage(IntakeSettings.INTAKE_VOLTAGE);
+                case OUTTAKE -> runIntakeVoltage(IntakeSettings.OUTTAKE_VOLTAGE);
+            }
         }
 
-        switch (state) {
-            case STOP -> runIntakeStop();
-            case INTAKE -> runIntakeVoltage(IntakeSettings.INTAKE_VOLTAGE);
-            case OUTTAKE -> runIntakeVoltage(IntakeSettings.OUTTAKE_VOLTAGE);
-        }
+        Logger.recordOutput("Intake/State", state);
     }
 
     @Override
