@@ -207,14 +207,9 @@ public class Swerve extends SubsystemBase {
         odometryLock.unlock();
 
         // Stop moving when disabled
-        if (DriverStation.isDisabled()) {
-            for (var module : modules) {
-                module.stop();
-            }
-        }
-
-        // Log empty setpoint states when disabled
-        if (DriverStation.isDisabled()) {
+        if (DriverStation.isDisabled() || !GlobalSettings.EnabledSubsystems.SWERVE.get()) {
+            stopModules();
+            // Log empty setpoint states when disabled
             Logger.recordOutput("SwerveStates/Setpoints", new SwerveModuleState[] {});
             Logger.recordOutput("SwerveStates/SetpointsOptimized", new SwerveModuleState[] {});
         }
@@ -270,9 +265,7 @@ public class Swerve extends SubsystemBase {
      */
     public void runVelocity(ChassisSpeeds speeds) {
         if (!GlobalSettings.EnabledSubsystems.SWERVE.get()) {
-            for (var module : modules) {
-                module.stop();
-            }
+            stopModules();
 
             return;
         }
@@ -307,6 +300,13 @@ public class Swerve extends SubsystemBase {
     /** Stops the */
     public void stop() {
         runVelocity(new ChassisSpeeds());
+    }
+
+    /** Stops all swerve modules */
+    public void stopModules() {
+        for (Module module : modules) {
+            module.stop();
+        }
     }
 
     /**
