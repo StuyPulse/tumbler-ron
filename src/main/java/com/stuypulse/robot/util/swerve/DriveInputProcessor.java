@@ -122,7 +122,7 @@ public class DriveInputProcessor {
      * @return This instance of the class
      */
     private DriveInputProcessor getDriverInputAsVelocity() {
-        this.processedSpeed = new Translation2d(-controller.getLeftY(), -controller.getLeftX());
+        this.processedSpeed = new Translation2d(controller.getLeftY(), controller.getLeftX());
         return this;
     }
 

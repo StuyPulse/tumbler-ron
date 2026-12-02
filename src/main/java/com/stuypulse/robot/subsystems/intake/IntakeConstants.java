@@ -58,7 +58,6 @@ public interface IntakeConstants {
     }
 
     public interface IntakeMotorIds {
-        // TODO: get actual
         int LEADER_MOTOR = 16;
         int FOLLOWER_MOTOR = 51;    
     }
