@@ -27,8 +27,8 @@ import edu.wpi.first.units.measure.Voltage;
 
 public interface IntakeConstants {
     public interface IntakeSettings {
-        Voltage INTAKE_VOLTAGE = Volts.of(6.0);
-        Voltage OUTTAKE_VOLTAGE = Volts.of(-6.0);
+        Voltage INTAKE_VOLTAGE = Volts.of(8.0);
+        Voltage OUTTAKE_VOLTAGE = Volts.of(-8.0);
 
         Time CONNECTED_DEBOUNCE = Seconds.of(0.5);
 
@@ -49,6 +49,7 @@ public interface IntakeConstants {
         SparkBaseConfig leaderMotorConfig =
                 new SparkFlexConfig()
                         .idleMode(IdleMode.kCoast)
+                        .inverted(true)
                         .smartCurrentLimit((int) IntakeSettings.CURRENT_LIMIT.in(Amps));
 
         SparkBaseConfig followerMotorConfig =
