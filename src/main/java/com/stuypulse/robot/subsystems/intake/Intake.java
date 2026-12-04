@@ -48,9 +48,10 @@ public class Intake extends PeriodicSubsystem {
         outputs.outputMode = IntakeIOOutputMode.STOP;
     }
 
-    private void runIntakeVoltage(Voltage voltage) {
+    private void runIntakeVoltage(Voltage voltage, boolean shouldRunFollower) {
         outputs.outputMode = IntakeIOOutputMode.VOLTAGE;
         outputs.targetVoltage = voltage;
+        outputs.shouldRunFollower = shouldRunFollower;
     }
 
     @Override
@@ -63,8 +64,8 @@ public class Intake extends PeriodicSubsystem {
         } else {
             switch (state) {
                 case STOP -> runIntakeStop();
-                case INTAKE -> runIntakeVoltage(IntakeSettings.INTAKE_VOLTAGE);
-                case OUTTAKE -> runIntakeVoltage(IntakeSettings.OUTTAKE_VOLTAGE);
+                case INTAKE -> runIntakeVoltage(IntakeSettings.INTAKE_VOLTAGE, true);
+                case OUTTAKE -> runIntakeVoltage(IntakeSettings.OUTTAKE_VOLTAGE, false);
             }
         }
 

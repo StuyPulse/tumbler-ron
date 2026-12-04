@@ -43,6 +43,9 @@ public interface IntakeIO {
 
         @AutoLogOutput(key = "Intake/Target Voltage")
         public Voltage targetVoltage = Volts.zero();
+
+        @AutoLogOutput(key = "Intake/Should Run Follower")
+        public boolean shouldRunFollower = false;
     }
 
     public default void updateInputs(IntakeIOInputs inputs) {}

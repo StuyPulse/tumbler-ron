@@ -117,7 +117,9 @@ public class IntakeIOReal implements IntakeIO {
             }
             case VOLTAGE -> {
                 rollerMotorLeader.setVoltage(outputs.targetVoltage.times(0.75));
-                rollerMotorFollower.setVoltage(outputs.targetVoltage);
+                if (outputs.shouldRunFollower) {
+                        rollerMotorFollower.setVoltage(outputs.targetVoltage);
+                }
             }
         }
     }

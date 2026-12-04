@@ -99,12 +99,4 @@ public class IntakeIOSim extends IntakeIOReal {
 
         super.updateInputs(inputs);
     }
-
-    @Override
-    public void applyOutputs(IntakeIOOutputs outputs) {
-        switch (outputs.outputMode) {
-            case STOP -> super.rollerMotorLeader.stopMotor();
-            case VOLTAGE -> super.rollerMotorLeader.setVoltage(outputs.targetVoltage);
-        }
-    }
 }
