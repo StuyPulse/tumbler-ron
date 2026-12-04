@@ -102,7 +102,7 @@ public class RobotContainer {
     /** DEFAULTS ** */
     /** ************ */
     private void configureDefaultCommands() {
-        swerve.setDefaultCommand(swerve.joystickDrive(driver));
+    swerve.setDefaultCommand(swerve.joystickDrive(driver));
         intake.setDefaultCommand(intake.stop());
     }
 
@@ -114,8 +114,8 @@ public class RobotContainer {
     private void configureButtonBindings() {
         driver.povUp().onTrue(Commands.runOnce(() -> swerve.resetHeading(Rotation2d.kZero)));
 
-        driver.x().whileTrue(intake.intake());
-        driver.y().whileTrue(intake.outtake());
+        driver.leftTrigger().whileTrue(intake.intake());
+        driver.rightTrigger().whileTrue(intake.outtake());
     }
 
     /**************/

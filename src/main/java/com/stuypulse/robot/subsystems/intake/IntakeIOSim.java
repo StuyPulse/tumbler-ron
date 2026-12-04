@@ -62,6 +62,7 @@ public class IntakeIOSim extends IntakeIOReal {
         super.appliedVoltage =
                 () -> rollerMotorLeader.getBusVoltage() * rollerMotorLeader.getAppliedOutput();
         super.velocity = () -> rollerMotorLeader.getVelocity();
+        super.followerVelocity = () -> rollerMotorFollower.getVelocity();
     }
 
     private void setSimulatedTemperature() {

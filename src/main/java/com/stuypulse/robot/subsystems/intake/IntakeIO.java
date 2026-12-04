@@ -28,6 +28,8 @@ public interface IntakeIO {
         public Temperature temperature = Celsius.zero();
         public Voltage appliedVoltage = Volts.zero();
         public AngularVelocity velocity = RPM.zero();
+
+        public AngularVelocity followerVelocity = RPM.zero();
     }
 
     public enum IntakeIOOutputMode {

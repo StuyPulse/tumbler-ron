@@ -39,6 +39,7 @@ public class IntakeIOReal implements IntakeIO {
     private final MutTemperature mutTemperature = Celsius.mutable(0);
     private final MutVoltage mutAppliedVoltage = Volts.mutable(0);
     private final MutAngularVelocity mutVelocity = RPM.mutable(0);
+    private final MutAngularVelocity mutFollowerVelocity = RPM.mutable(0);
 
     protected BooleanSupplier leaderConnected;
     protected BooleanSupplier followerConnected;
@@ -47,6 +48,7 @@ public class IntakeIOReal implements IntakeIO {
     protected DoubleSupplier temperature;
     protected DoubleSupplier appliedVoltage;
     protected DoubleSupplier velocity;
+    protected DoubleSupplier followerVelocity;
 
     public IntakeIOReal() {
         this.rollerMotorLeader = new SparkFlex(IntakeMotorIds.LEADER_MOTOR, MotorType.kBrushless);
@@ -82,6 +84,7 @@ public class IntakeIOReal implements IntakeIO {
         this.appliedVoltage =
                 () -> rollerMotorLeader.getBusVoltage() * rollerMotorLeader.getAppliedOutput();
         this.velocity = () -> rollerMotorLeader.getEncoder().getVelocity();
+        this.followerVelocity = () -> rollerMotorFollower.getEncoder().getVelocity();
     }
 
     @Override
@@ -91,12 +94,15 @@ public class IntakeIOReal implements IntakeIO {
         mutTemperature.mut_setMagnitude(temperature.getAsDouble());
         mutAppliedVoltage.mut_setMagnitude(appliedVoltage.getAsDouble());
         mutVelocity.mut_setMagnitude(velocity.getAsDouble());
+        mutFollowerVelocity.mut_setMagnitude(followerVelocity.getAsDouble());
 
         inputs.statorCurrent = mutStatorCurrent;
         inputs.supplyCurrent = mutSupplyCurrent;
         inputs.temperature = mutTemperature;
         inputs.appliedVoltage = mutAppliedVoltage;
         inputs.velocity = mutVelocity;
+
+        inputs.followerVelocity = mutFollowerVelocity;
 
         inputs.leaderConnected = leaderConnected.getAsBoolean();
         inputs.followerConnected = followerConnected.getAsBoolean();
@@ -105,8 +111,14 @@ public class IntakeIOReal implements IntakeIO {
     @Override
     public void applyOutputs(IntakeIOOutputs outputs) {
         switch (outputs.outputMode) {
-            case STOP -> rollerMotorLeader.stopMotor();
-            case VOLTAGE -> rollerMotorLeader.setVoltage(outputs.targetVoltage);
+            case STOP -> {
+                rollerMotorLeader.stopMotor();
+                rollerMotorFollower.stopMotor();
+            }
+            case VOLTAGE -> {
+                rollerMotorLeader.setVoltage(outputs.targetVoltage.times(0.75));
+                rollerMotorFollower.setVoltage(outputs.targetVoltage);
+            }
         }
     }
 }
