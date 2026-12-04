@@ -102,7 +102,7 @@ public class RobotContainer {
     /** DEFAULTS ** */
     /** ************ */
     private void configureDefaultCommands() {
-    swerve.setDefaultCommand(swerve.joystickDrive(driver));
+        swerve.setDefaultCommand(swerve.joystickDrive(driver));
         intake.setDefaultCommand(intake.stop());
     }
 
