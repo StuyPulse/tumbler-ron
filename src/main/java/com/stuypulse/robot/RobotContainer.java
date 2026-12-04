@@ -114,8 +114,8 @@ public class RobotContainer {
     private void configureButtonBindings() {
         driver.povUp().onTrue(Commands.runOnce(() -> swerve.resetHeading(Rotation2d.kZero)));
 
-        driver.leftTrigger().whileTrue(intake.intake());
-        driver.rightTrigger().whileTrue(intake.outtake());
+        driver.leftTrigger().toggleOnTrue(intake.intake());
+        driver.rightTrigger().toggleOnTrue(intake.outtake());
     }
 
     /**************/
