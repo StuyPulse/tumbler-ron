@@ -77,15 +77,7 @@ public class Intake extends PeriodicSubsystem {
         io.applyOutputs(outputs);
     }
 
-    public Command stop() {
-        return run(() -> setState(IntakeState.STOP));
-    }
-
-    public Command intake() {
-        return run(() -> setState(IntakeState.INTAKE));
-    }
-
-    public Command outtake() {
-        return run(() -> setState(IntakeState.OUTTAKE));
+    public Command commandIntakeState(IntakeState state) {
+        return run(() -> setState(state)).withName("Set " + getName() + " state to " + state);
     }
 }
