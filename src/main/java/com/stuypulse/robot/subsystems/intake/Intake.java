@@ -20,7 +20,7 @@ public class Intake extends PeriodicSubsystem {
     private IntakeIOInputsAutoLogged inputs;
     private IntakeIOOutputs outputs;
 
-    @AutoLogOutput(key = "States/Intake")
+    @AutoLogOutput(key = "Intake/State")
     private IntakeState state;
 
     public enum IntakeState {
@@ -48,9 +48,10 @@ public class Intake extends PeriodicSubsystem {
         outputs.outputMode = IntakeIOOutputMode.STOP;
     }
 
-    private void runIntakeVoltage(Voltage voltage) {
+    private void runIntakeVoltage(Voltage voltage, boolean shouldRunFollower) {
         outputs.outputMode = IntakeIOOutputMode.VOLTAGE;
         outputs.targetVoltage = voltage;
+        outputs.shouldRunFollower = shouldRunFollower;
     }
 
     @Override
@@ -63,8 +64,8 @@ public class Intake extends PeriodicSubsystem {
         } else {
             switch (state) {
                 case STOP -> runIntakeStop();
-                case INTAKE -> runIntakeVoltage(IntakeSettings.INTAKE_VOLTAGE);
-                case OUTTAKE -> runIntakeVoltage(IntakeSettings.OUTTAKE_VOLTAGE);
+                case INTAKE -> runIntakeVoltage(IntakeSettings.INTAKE_VOLTAGE, true);
+                case OUTTAKE -> runIntakeVoltage(IntakeSettings.OUTTAKE_VOLTAGE, false);
             }
         }
 
@@ -76,15 +77,7 @@ public class Intake extends PeriodicSubsystem {
         io.applyOutputs(outputs);
     }
 
-    public Command stop() {
-        return run(() -> setState(IntakeState.STOP));
-    }
-
-    public Command intake() {
-        return run(() -> setState(IntakeState.INTAKE));
-    }
-
-    public Command outtake() {
-        return run(() -> setState(IntakeState.OUTTAKE));
+    public Command commandIntakeState(IntakeState state) {
+        return run(() -> setState(state)).withName("Set " + getName() + " state to " + state);
     }
 }

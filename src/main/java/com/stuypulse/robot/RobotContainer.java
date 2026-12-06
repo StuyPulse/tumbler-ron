@@ -11,6 +11,7 @@ import com.stuypulse.robot.constants.DriverConstants;
 import com.stuypulse.robot.constants.FieldConstants;
 import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.subsystems.intake.Intake;
+import com.stuypulse.robot.subsystems.intake.Intake.IntakeState;
 import com.stuypulse.robot.subsystems.intake.IntakeIO;
 import com.stuypulse.robot.subsystems.intake.IntakeIOReal;
 import com.stuypulse.robot.subsystems.intake.IntakeIOSim;
@@ -103,7 +104,7 @@ public class RobotContainer {
     /** ************ */
     private void configureDefaultCommands() {
         swerve.setDefaultCommand(swerve.joystickDrive(driver));
-        intake.setDefaultCommand(intake.stop());
+        intake.setDefaultCommand(intake.commandIntakeState(IntakeState.STOP));
     }
 
     /***************/
@@ -114,8 +115,8 @@ public class RobotContainer {
     private void configureButtonBindings() {
         driver.povUp().onTrue(Commands.runOnce(() -> swerve.resetHeading(Rotation2d.kZero)));
 
-        driver.x().whileTrue(intake.intake());
-        driver.y().whileTrue(intake.outtake());
+        driver.leftTrigger().toggleOnTrue(intake.commandIntakeState(IntakeState.INTAKE));
+        driver.rightTrigger().toggleOnTrue(intake.commandIntakeState(IntakeState.OUTTAKE));
     }
 
     /**************/

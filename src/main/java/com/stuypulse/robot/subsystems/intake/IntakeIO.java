@@ -28,6 +28,8 @@ public interface IntakeIO {
         public Temperature temperature = Celsius.zero();
         public Voltage appliedVoltage = Volts.zero();
         public AngularVelocity velocity = RPM.zero();
+
+        public AngularVelocity followerVelocity = RPM.zero();
     }
 
     public enum IntakeIOOutputMode {
@@ -41,6 +43,9 @@ public interface IntakeIO {
 
         @AutoLogOutput(key = "Intake/Target Voltage")
         public Voltage targetVoltage = Volts.zero();
+
+        @AutoLogOutput(key = "Intake/Should Run Follower")
+        public boolean shouldRunFollower = false;
     }
 
     public default void updateInputs(IntakeIOInputs inputs) {}
