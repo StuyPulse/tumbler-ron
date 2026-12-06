@@ -20,7 +20,7 @@ public class Intake extends PeriodicSubsystem {
     private IntakeIOInputsAutoLogged inputs;
     private IntakeIOOutputs outputs;
 
-    @AutoLogOutput(key = "States/Intake")
+    @AutoLogOutput(key = "Intake/State")
     private IntakeState state;
 
     public enum IntakeState {
