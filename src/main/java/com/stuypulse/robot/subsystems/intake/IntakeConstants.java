@@ -53,13 +53,11 @@ public interface IntakeConstants {
                         .smartCurrentLimit((int) IntakeSettings.CURRENT_LIMIT.in(Amps));
 
         SparkBaseConfig followerMotorConfig =
-                new SparkFlexConfig()
-                .apply(IntakeMotorConfig.leaderMotorConfig)
-                .inverted(false);
+                new SparkFlexConfig().apply(IntakeMotorConfig.leaderMotorConfig).inverted(false);
     }
 
-    public interface IntakeMotorIds {
+    public interface IntakeDeviceIds {
         int LEADER_MOTOR = 16;
-        int FOLLOWER_MOTOR = 51;    
+        int FOLLOWER_MOTOR = 51;
     }
 }

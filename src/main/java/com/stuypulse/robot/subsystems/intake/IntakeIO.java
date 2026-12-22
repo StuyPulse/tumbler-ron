@@ -5,14 +5,9 @@
 /***************************************************************/
 package com.stuypulse.robot.subsystems.intake;
 
-import static edu.wpi.first.units.Units.Amps;
-import static edu.wpi.first.units.Units.Celsius;
-import static edu.wpi.first.units.Units.RPM;
 import static edu.wpi.first.units.Units.Volts;
 
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Temperature;
+import com.stuypulse.robot.util.spark.logged.SparkFlexInputs;
 import edu.wpi.first.units.measure.Voltage;
 import org.littletonrobotics.junction.AutoLog;
 import org.littletonrobotics.junction.AutoLogOutput;
@@ -20,16 +15,8 @@ import org.littletonrobotics.junction.AutoLogOutput;
 public interface IntakeIO {
     @AutoLog
     public class IntakeIOInputs {
-        public boolean leaderConnected = false;
-        public boolean followerConnected = false;
-
-        public Current supplyCurrent = Amps.zero();
-        public Current statorCurrent = Amps.zero();
-        public Temperature temperature = Celsius.zero();
-        public Voltage appliedVoltage = Volts.zero();
-        public AngularVelocity velocity = RPM.zero();
-
-        public AngularVelocity followerVelocity = RPM.zero();
+        public SparkFlexInputs rollerMotorLeader = new SparkFlexInputs();
+        public SparkFlexInputs rollerMotorFollower = new SparkFlexInputs();
     }
 
     public enum IntakeIOOutputMode {

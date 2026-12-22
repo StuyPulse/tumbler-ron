@@ -5,97 +5,72 @@
 /***************************************************************/
 package com.stuypulse.robot.subsystems.intake;
 
-import static edu.wpi.first.units.Units.Celsius;
-import static edu.wpi.first.units.Units.Joules;
-import static edu.wpi.first.units.Units.KilogramSquareMeters;
-import static edu.wpi.first.units.Units.Ohms;
-import static edu.wpi.first.units.Units.Seconds;
+import static edu.wpi.first.units.Units.*;
 
-import com.revrobotics.sim.SparkFlexSim;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.stuypulse.robot.constants.GlobalSettings;
+import com.stuypulse.robot.subsystems.intake.IntakeConstants.IntakeDeviceIds;
 import com.stuypulse.robot.subsystems.intake.IntakeConstants.IntakeSimulation;
+import com.stuypulse.robot.util.spark.sim.SparkFlexSimulation;
+import com.stuypulse.robot.util.spark.sim.SystemSim;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.simulation.FlywheelSim;
 
-public class IntakeIOSim extends IntakeIOReal {
-    private SparkFlexSim rollerMotorLeader;
-    private FlywheelSim leaderSim;
+public class IntakeIOSim extends IntakeIOBase {
+    private static final SystemSim<FlywheelSim> leaderSim =
+            SystemSim.of(
+                    new FlywheelSim(
+                            LinearSystemId.createFlywheelSystem(
+                                    DCMotor.getNeoVortex(1),
+                                    IntakeSimulation.MOI.in(KilogramSquareMeters),
+                                    IntakeSimulation.GEAR_RATIO),
+                            DCMotor.getNeoVortex(1)));
+    private SparkFlexSimulation rollerMotorLeader;
 
-    private SparkFlexSim rollerMotorFollower;
-    private FlywheelSim followerSim;
+    private static final SystemSim<FlywheelSim> followerSim =
+            SystemSim.of(
+                    new FlywheelSim(
+                            LinearSystemId.createFlywheelSystem(
+                                    DCMotor.getNeoVortex(1),
+                                    IntakeSimulation.MOI.in(KilogramSquareMeters),
+                                    IntakeSimulation.GEAR_RATIO),
+                            DCMotor.getNeoVortex(1)));
+    private SparkFlexSimulation rollerMotorFollower;
 
-    private double simulatedTemperatureCelsius;
-
-    public IntakeIOSim() {
-        super();
-        this.rollerMotorLeader = new SparkFlexSim(super.rollerMotorLeader, DCMotor.getNeoVortex(1));
-        this.leaderSim =
-                new FlywheelSim(
-                        LinearSystemId.createFlywheelSystem(
-                                DCMotor.getNeoVortex(1),
-                                IntakeSimulation.MOI.in(KilogramSquareMeters),
-                                IntakeSimulation.GEAR_RATIO),
-                        DCMotor.getNeoVortex(1));
-        this.rollerMotorFollower =
-                new SparkFlexSim(super.rollerMotorFollower, DCMotor.getNeoVortex(1));
-        this.followerSim =
-                new FlywheelSim(
-                        LinearSystemId.createFlywheelSystem(
-                                DCMotor.getNeoVortex(1),
-                                IntakeSimulation.MOI.in(KilogramSquareMeters),
-                                IntakeSimulation.GEAR_RATIO),
-                        DCMotor.getNeoVortex(1));
-
-        this.rollerMotorLeader.enable();
-        this.rollerMotorFollower.enable();
-
-        simulatedTemperatureCelsius = IntakeSimulation.ROOM_TEMP.in(Celsius);
-
-        super.leaderConnected = () -> true;
-        super.followerConnected = () -> true;
-        super.statorCurrent = () -> rollerMotorLeader.getMotorCurrent();
-        super.supplyCurrent =
-                () -> statorCurrent.getAsDouble() * Math.abs(rollerMotorLeader.getAppliedOutput());
-        super.temperature = () -> simulatedTemperatureCelsius;
-        super.appliedVoltage =
-                () -> rollerMotorLeader.getBusVoltage() * rollerMotorLeader.getAppliedOutput();
-        super.velocity = () -> rollerMotorLeader.getVelocity();
-        super.followerVelocity = () -> rollerMotorFollower.getVelocity();
+    private static SparkFlexSimulation getRollerMotorLeader() {
+        return new SparkFlexSimulation(
+                IntakeDeviceIds.LEADER_MOTOR,
+                MotorType.kBrushless,
+                DCMotor.getNeoVortex(1),
+                leaderSim);
     }
 
-    private void setSimulatedTemperature() {
-        double currentDrawAmps = rollerMotorLeader.getMotorCurrent();
+    private static SparkFlexSimulation getRollerMotorFollower() {
+        return new SparkFlexSimulation(
+                IntakeDeviceIds.FOLLOWER_MOTOR,
+                MotorType.kBrushless,
+                DCMotor.getNeoVortex(1),
+                followerSim);
+    }
 
-        double heatGeneratedWatts =
-                Math.pow(currentDrawAmps, 2) * IntakeSimulation.WINDING_RESISTANCE.in(Ohms);
-        double heatDissipatedWatts =
-                (simulatedTemperatureCelsius - IntakeSimulation.ROOM_TEMP.in(Celsius))
-                        / IntakeSimulation.THERMAL_RESISTANCE.in(Celsius);
+    private IntakeIOSim(SparkFlexSimulation leaderMotor, SparkFlexSimulation followerMotor) {
+        super(leaderMotor, followerMotor);
+        this.rollerMotorLeader = leaderMotor;
+        this.rollerMotorFollower = followerMotor;
+    }
 
-        double netPowerWatts = heatGeneratedWatts - heatDissipatedWatts;
-        simulatedTemperatureCelsius +=
-                (netPowerWatts / IntakeSimulation.THERMAL_CAPACITANCE.in(Joules))
-                        * GlobalSettings.DT.in(Seconds);
+    public IntakeIOSim() {
+        this(getRollerMotorLeader(), getRollerMotorFollower());
     }
 
     @Override
     public void updateInputs(IntakeIOInputs inputs) {
-        double batteryVoltage = RobotController.getBatteryVoltage();
-        double DT = GlobalSettings.DT.in(Seconds);
+        leaderSim.update(GlobalSettings.DT);
+        rollerMotorLeader.advance();
 
-        leaderSim.setInput(rollerMotorLeader.getAppliedOutput() * batteryVoltage);
-        leaderSim.update(DT);
-        rollerMotorLeader.iterate(leaderSim.getAngularVelocityRPM(), batteryVoltage, DT);
-
-        rollerMotorFollower.setAppliedOutput(rollerMotorLeader.getAppliedOutput());
-
-        followerSim.setInput(rollerMotorFollower.getAppliedOutput() * batteryVoltage);
-        followerSim.update(DT);
-        rollerMotorFollower.iterate(followerSim.getAngularVelocityRPM(), batteryVoltage, DT);
-
-        setSimulatedTemperature();
+        followerSim.update(GlobalSettings.DT);
+        rollerMotorFollower.advance();
 
         super.updateInputs(inputs);
     }
