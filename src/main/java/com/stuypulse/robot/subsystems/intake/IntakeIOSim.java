@@ -18,7 +18,7 @@ import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.wpilibj.simulation.FlywheelSim;
 
 public class IntakeIOSim extends IntakeIOBase {
-    private static final SystemSim<FlywheelSim> leaderSim =
+    private static final SystemSim<FlywheelSim> topOrangeRollerSim =
             SystemSim.of(
                     new FlywheelSim(
                             LinearSystemId.createFlywheelSystem(
@@ -26,9 +26,9 @@ public class IntakeIOSim extends IntakeIOBase {
                                     IntakeSimulation.MOI.in(KilogramSquareMeters),
                                     IntakeSimulation.GEAR_RATIO),
                             DCMotor.getNeoVortex(1)));
-    private SparkFlexSimulation rollerMotorLeader;
+    private SparkFlexSimulation topOrangeRollerMotor;
 
-    private static final SystemSim<FlywheelSim> followerSim =
+    private static final SystemSim<FlywheelSim> bottomOrangeRollerSim =
             SystemSim.of(
                     new FlywheelSim(
                             LinearSystemId.createFlywheelSystem(
@@ -36,41 +36,64 @@ public class IntakeIOSim extends IntakeIOBase {
                                     IntakeSimulation.MOI.in(KilogramSquareMeters),
                                     IntakeSimulation.GEAR_RATIO),
                             DCMotor.getNeoVortex(1)));
-    private SparkFlexSimulation rollerMotorFollower;
+    private SparkFlexSimulation bottomOrangeRollerMotor;
 
-    private static SparkFlexSimulation getRollerMotorLeader() {
+    private static final SystemSim<FlywheelSim> sushiRollerSim =
+            SystemSim.of(
+                    new FlywheelSim(
+                            LinearSystemId.createFlywheelSystem(
+                                    DCMotor.getNeoVortex(1),
+                                    IntakeSimulation.MOI.in(KilogramSquareMeters),
+                                    IntakeSimulation.GEAR_RATIO),
+                            DCMotor.getNeoVortex(1)));
+    private SparkFlexSimulation sushiRollerMotor;
+
+    private static SparkFlexSimulation getTopOrangeRollerMotor() {
         return new SparkFlexSimulation(
-                IntakeDeviceIds.LEADER_MOTOR,
+                IntakeDeviceIds.TOP_ORANGE_ROLLER_MOTOR,
                 MotorType.kBrushless,
                 DCMotor.getNeoVortex(1),
-                leaderSim);
+                topOrangeRollerSim);
     }
 
-    private static SparkFlexSimulation getRollerMotorFollower() {
+    private static SparkFlexSimulation getBottomOrangeRollerMotor() {
         return new SparkFlexSimulation(
-                IntakeDeviceIds.FOLLOWER_MOTOR,
+                IntakeDeviceIds.BOTTOM_ORANGE_ROLLER_MOTOR,
                 MotorType.kBrushless,
                 DCMotor.getNeoVortex(1),
-                followerSim);
+                bottomOrangeRollerSim);
     }
 
-    private IntakeIOSim(SparkFlexSimulation leaderMotor, SparkFlexSimulation followerMotor) {
-        super(leaderMotor, followerMotor);
-        this.rollerMotorLeader = leaderMotor;
-        this.rollerMotorFollower = followerMotor;
+    private static SparkFlexSimulation getSushiRollerMotor() {
+        return new SparkFlexSimulation(
+                IntakeDeviceIds.SUSHI_ROLLER_MOTOR,
+                MotorType.kBrushless,
+                DCMotor.getNeoVortex(1),
+                sushiRollerSim
+        );
+    }
+
+    private IntakeIOSim(SparkFlexSimulation topOrange, SparkFlexSimulation bottomOrange, SparkFlexSimulation sushi) {
+        super(topOrange, bottomOrange, sushi);
+        this.topOrangeRollerMotor = topOrange;
+        this.bottomOrangeRollerMotor = bottomOrange;
+        this.sushiRollerMotor = sushi;
     }
 
     public IntakeIOSim() {
-        this(getRollerMotorLeader(), getRollerMotorFollower());
+        this(getTopOrangeRollerMotor(), getBottomOrangeRollerMotor(), getSushiRollerMotor());
     }
 
     @Override
     public void updateInputs(IntakeIOInputs inputs) {
-        leaderSim.update(GlobalSettings.DT);
-        rollerMotorLeader.advance();
+        topOrangeRollerSim.update(GlobalSettings.DT);
+        topOrangeRollerMotor.advance();
 
-        followerSim.update(GlobalSettings.DT);
-        rollerMotorFollower.advance();
+        bottomOrangeRollerSim.update(GlobalSettings.DT);
+        bottomOrangeRollerMotor.advance();
+
+        sushiRollerSim.update(GlobalSettings.DT);
+        sushiRollerMotor.advance();
 
         super.updateInputs(inputs);
     }

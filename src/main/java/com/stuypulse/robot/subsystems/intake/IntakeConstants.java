@@ -28,7 +28,6 @@ import edu.wpi.first.units.measure.Voltage;
 public interface IntakeConstants {
     public interface IntakeSettings {
         Voltage INTAKE_VOLTAGE = Volts.of(8.0);
-        Voltage OUTTAKE_VOLTAGE = Volts.of(-8.0);
 
         Time CONNECTED_DEBOUNCE = Seconds.of(0.5);
 
@@ -46,18 +45,16 @@ public interface IntakeConstants {
     }
 
     public interface IntakeMotorConfig {
-        SparkBaseConfig leaderMotorConfig =
+        SparkBaseConfig motorConfig =
                 new SparkFlexConfig()
                         .idleMode(IdleMode.kCoast)
                         .inverted(true)
                         .smartCurrentLimit((int) IntakeSettings.CURRENT_LIMIT.in(Amps));
-
-        SparkBaseConfig followerMotorConfig =
-                new SparkFlexConfig().apply(IntakeMotorConfig.leaderMotorConfig).inverted(false);
     }
 
     public interface IntakeDeviceIds {
-        int LEADER_MOTOR = 16;
-        int FOLLOWER_MOTOR = 51;
+        int TOP_ORANGE_ROLLER_MOTOR = 21;
+        int BOTTOM_ORANGE_ROLLER_MOTOR = 16;
+        int SUSHI_ROLLER_MOTOR = 51;
     }
 }

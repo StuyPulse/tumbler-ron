@@ -7,8 +7,13 @@ package com.stuypulse.robot.util.spark.logged;
 
 import static edu.wpi.first.units.Units.*;
 
+import com.revrobotics.PersistMode;
 import com.revrobotics.REVLibError;
 import com.revrobotics.spark.SparkFlex;
+import com.revrobotics.spark.config.SparkBaseConfig;
+
+import com.revrobotics.ResetMode;
+
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.units.measure.*;
 import java.util.function.BooleanSupplier;
@@ -59,6 +64,10 @@ public class LoggedSparkFlex extends SparkFlex {
         inputs.appliedVoltage = appliedVoltage.get();
         inputs.position = position.get();
         inputs.velocity = velocity.get();
+    }
+
+    public void configure(SparkBaseConfig config) {
+        this.configure(config, com.revrobotics.ResetMode.kResetSafeParameters, com.revrobotics.PersistMode.kPersistParameters);
     }
 
     public boolean isConnected() {

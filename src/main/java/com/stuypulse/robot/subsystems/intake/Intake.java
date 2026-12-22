@@ -12,6 +12,9 @@ import com.stuypulse.robot.subsystems.intake.IntakeIO.IntakeIOOutputs;
 import com.stuypulse.robot.util.PeriodicSubsystem;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
+
+import static edu.wpi.first.units.Units.Volts;
+
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
@@ -48,10 +51,12 @@ public class Intake extends PeriodicSubsystem {
         outputs.outputMode = IntakeIOOutputMode.STOP;
     }
 
-    private void runIntakeVoltage(Voltage voltage, boolean shouldRunFollower) {
+    private void runIntakeVoltage(Voltage topOrangeRollerVoltage, Voltage bottomOrangeRollerVoltage, Voltage sushiRollerVoltage, boolean shouldRunSushiRoller) {
         outputs.outputMode = IntakeIOOutputMode.VOLTAGE;
-        outputs.targetVoltage = voltage;
-        outputs.shouldRunFollower = shouldRunFollower;
+        outputs.topOrangeRollerVoltage = topOrangeRollerVoltage;
+        outputs.bottomOrangeRollerVoltage = bottomOrangeRollerVoltage;
+        outputs.sushiRollerVoltage = sushiRollerVoltage;
+        outputs.shouldRunSushiRoller = shouldRunSushiRoller;
     }
 
     @Override
@@ -61,15 +66,23 @@ public class Intake extends PeriodicSubsystem {
 
         if (!GlobalSettings.EnabledSubsystems.INTAKE.get()) {
             runIntakeStop();
-        } else {
-            switch (state) {
-                case STOP -> runIntakeStop();
-                case INTAKE -> runIntakeVoltage(IntakeSettings.INTAKE_VOLTAGE, true);
-                case OUTTAKE -> runIntakeVoltage(IntakeSettings.OUTTAKE_VOLTAGE, false);
-            }
+            return;
         }
-
-        Logger.recordOutput("Intake/State", state);
+        switch (state) {
+            case STOP -> runIntakeStop();
+            case INTAKE -> runIntakeVoltage(
+                IntakeSettings.INTAKE_VOLTAGE,
+                IntakeSettings.INTAKE_VOLTAGE,
+                IntakeSettings.INTAKE_VOLTAGE.unaryMinus(),
+                true
+            );
+            case OUTTAKE -> runIntakeVoltage(
+                IntakeSettings.INTAKE_VOLTAGE.unaryMinus(),
+                IntakeSettings.INTAKE_VOLTAGE.unaryMinus(),
+                Volts.zero(),
+                false
+            );
+        }
     }
 
     @Override

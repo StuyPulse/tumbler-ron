@@ -12,7 +12,9 @@ import com.stuypulse.robot.util.spark.logged.LoggedSparkFlex;
 public class IntakeIOReal extends IntakeIOBase {
     public IntakeIOReal() {
         super(
-                new LoggedSparkFlex(IntakeDeviceIds.LEADER_MOTOR, MotorType.kBrushless),
-                new LoggedSparkFlex(IntakeDeviceIds.FOLLOWER_MOTOR, MotorType.kBrushless));
+                new LoggedSparkFlex(IntakeDeviceIds.TOP_ORANGE_ROLLER_MOTOR, MotorType.kBrushless),
+                new LoggedSparkFlex(IntakeDeviceIds.BOTTOM_ORANGE_ROLLER_MOTOR, MotorType.kBrushless),
+                new LoggedSparkFlex(IntakeDeviceIds.SUSHI_ROLLER_MOTOR, MotorType.kBrushless)
+        );
     }
 }

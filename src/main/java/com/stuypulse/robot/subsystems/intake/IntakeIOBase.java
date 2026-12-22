@@ -5,48 +5,46 @@
 /***************************************************************/
 package com.stuypulse.robot.subsystems.intake;
 
-import com.revrobotics.PersistMode;
-import com.revrobotics.ResetMode;
 import com.stuypulse.robot.subsystems.intake.IntakeConstants.IntakeMotorConfig;
 import com.stuypulse.robot.util.spark.logged.LoggedSparkFlex;
 
 public class IntakeIOBase implements IntakeIO {
-    private LoggedSparkFlex rollerMotorLeader;
-    private LoggedSparkFlex rollerMotorFollower;
+    private LoggedSparkFlex topOrangeRoller;
+    private LoggedSparkFlex bottomOrangeRoller;
+    private LoggedSparkFlex sushiRoller;
 
-    public IntakeIOBase(LoggedSparkFlex rollerMotorLeader, LoggedSparkFlex rollerMotorFollower) {
-        this.rollerMotorLeader = rollerMotorFollower;
-        this.rollerMotorFollower = rollerMotorFollower;
+    public IntakeIOBase(LoggedSparkFlex topOrangeRoller, LoggedSparkFlex bottomOrangeRoller, LoggedSparkFlex sushiRoller) {
+        this.topOrangeRoller = bottomOrangeRoller;
+        this.bottomOrangeRoller = bottomOrangeRoller;
+        this.sushiRoller = sushiRoller;
 
-        rollerMotorLeader.configure(
-                IntakeMotorConfig.leaderMotorConfig,
-                ResetMode.kResetSafeParameters,
-                PersistMode.kPersistParameters);
-        rollerMotorFollower.configure(
-                IntakeMotorConfig.followerMotorConfig,
-                ResetMode.kResetSafeParameters,
-                PersistMode.kPersistParameters);
+        topOrangeRoller.configure(IntakeMotorConfig.motorConfig);
+        bottomOrangeRoller.configure(IntakeMotorConfig.motorConfig);
+        sushiRoller.configure(IntakeMotorConfig.motorConfig);
     }
 
     @Override
     public void updateInputs(IntakeIOInputs inputs) {
-        rollerMotorLeader.updateInputs(inputs.rollerMotorLeader);
-        rollerMotorFollower.updateInputs(inputs.rollerMotorFollower);
+        topOrangeRoller.updateInputs(inputs.topOrangeRoller);
+        bottomOrangeRoller.updateInputs(inputs.bottomOrangeRoller);
+        sushiRoller.updateInputs(inputs.sushiRoller);
     }
 
     @Override
     public void applyOutputs(IntakeIOOutputs outputs) {
         switch (outputs.outputMode) {
             case STOP -> {
-                rollerMotorLeader.stopMotor();
-                rollerMotorFollower.stopMotor();
+                topOrangeRoller.stopMotor();
+                bottomOrangeRoller.stopMotor();
+                sushiRoller.stopMotor();
             }
             case VOLTAGE -> {
-                rollerMotorLeader.setVoltage(outputs.targetVoltage);
-                if (outputs.shouldRunFollower) {
-                    rollerMotorFollower.setVoltage(outputs.targetVoltage);
+                topOrangeRoller.setVoltage(outputs.topOrangeRollerVoltage);
+                bottomOrangeRoller.setVoltage(outputs.bottomOrangeRollerVoltage);
+                if (outputs.shouldRunSushiRoller) {
+                    sushiRoller.setVoltage(outputs.sushiRollerVoltage);
                 } else {
-                    rollerMotorFollower.stopMotor();
+                    sushiRoller.stopMotor();
                 }
             }
         }

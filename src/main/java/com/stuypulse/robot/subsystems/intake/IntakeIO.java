@@ -15,8 +15,9 @@ import org.littletonrobotics.junction.AutoLogOutput;
 public interface IntakeIO {
     @AutoLog
     public class IntakeIOInputs {
-        public SparkFlexInputs rollerMotorLeader = new SparkFlexInputs();
-        public SparkFlexInputs rollerMotorFollower = new SparkFlexInputs();
+        public SparkFlexInputs topOrangeRoller = new SparkFlexInputs();
+        public SparkFlexInputs bottomOrangeRoller = new SparkFlexInputs();
+        public SparkFlexInputs sushiRoller = new SparkFlexInputs();
     }
 
     public enum IntakeIOOutputMode {
@@ -28,11 +29,17 @@ public interface IntakeIO {
         @AutoLogOutput(key = "Intake/Output Mode")
         public IntakeIOOutputMode outputMode = IntakeIOOutputMode.STOP;
 
-        @AutoLogOutput(key = "Intake/Target Voltage")
-        public Voltage targetVoltage = Volts.zero();
+        @AutoLogOutput(key = "Intake/Top Orange Roller Target Voltage")
+        public Voltage topOrangeRollerVoltage = Volts.zero();
 
-        @AutoLogOutput(key = "Intake/Should Run Follower")
-        public boolean shouldRunFollower = false;
+        @AutoLogOutput(key = "Intake/Bottom Orange Roller Target Voltage")
+        public Voltage bottomOrangeRollerVoltage = Volts.zero();
+
+        @AutoLogOutput(key = "Intake/Sushi Roller Target Voltage")
+        public Voltage sushiRollerVoltage = Volts.zero();
+
+        @AutoLogOutput(key = "Intake/Should Run Sushi Roller")
+        public boolean shouldRunSushiRoller = false;
     }
 
     public default void updateInputs(IntakeIOInputs inputs) {}
