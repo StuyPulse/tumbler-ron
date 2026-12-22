@@ -8,7 +8,6 @@ package com.stuypulse.robot.util.spark.sim;
 import static edu.wpi.first.units.Units.*;
 
 import com.revrobotics.sim.SparkFlexSim;
-import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkSim;
 import com.stuypulse.robot.constants.GlobalSettings;
 import com.stuypulse.robot.util.spark.logged.LoggedSparkFlex;
@@ -31,8 +30,8 @@ public class SparkFlexSimulation extends LoggedSparkFlex {
     private final Resistance WINDING_RESISTANCE;
     private double simTempC;
 
-    public SparkFlexSimulation(SparkFlex sparkFlex, DCMotor motor, SystemSim<?> adapter) {
-        super(sparkFlex.getDeviceId(), sparkFlex.getMotorType());
+    public SparkFlexSimulation(int deviceId, MotorType motorType, DCMotor motor, SystemSim<?> adapter) {
+        super(deviceId, motorType);
         this.simAdapter = adapter;
 
         this.WINDING_RESISTANCE = Ohms.of(motor.rOhms);
@@ -40,14 +39,9 @@ public class SparkFlexSimulation extends LoggedSparkFlex {
 
         super.temperature = () -> Celsius.of(simTempC);
 
-        this.sparkSim = new SparkFlexSim(sparkFlex, motor);
+        this.sparkSim = new SparkFlexSim(this, motor);
 
-        deviceIdToMotor.put(sparkFlex.getDeviceId(), this);
-    }
-
-    public SparkFlexSimulation(
-            int deviceId, MotorType motorType, DCMotor motor, SystemSim<?> adapter) {
-        this(new SparkFlex(deviceId, motorType), motor, adapter);
+        deviceIdToMotor.put(deviceId, this);
     }
 
     private void setSimulatedTemperature() {
