@@ -77,4 +77,9 @@ public class SparkFlexSimulation extends LoggedSparkFlex {
         sparkSim.iterate(simAdapter.getMechanismVelocity().in(RPM), batteryVoltage, DT);
         setSimulatedTemperature();
     }
+
+    @Override
+    public double getMotorTemperature() {
+        return temperature.get().in(Celsius);
+    }
 }

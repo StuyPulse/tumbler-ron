@@ -14,7 +14,7 @@ public class IntakeIOBase implements IntakeIO {
     private LoggedSparkFlex sushiRoller;
 
     public IntakeIOBase(LoggedSparkFlex topOrangeRoller, LoggedSparkFlex bottomOrangeRoller, LoggedSparkFlex sushiRoller) {
-        this.topOrangeRoller = bottomOrangeRoller;
+        this.topOrangeRoller = topOrangeRoller;
         this.bottomOrangeRoller = bottomOrangeRoller;
         this.sushiRoller = sushiRoller;
 
