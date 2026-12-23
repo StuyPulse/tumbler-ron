@@ -6,4 +6,4 @@
 
 ## Features
 - Swerve drivetrain with 4 WCP X2i Swerve Modules 
-- Compliant intake with 2 rollers + 2 NEO Vortexes
+- Compliant intake with 3 rollers using 3 NEO Vortexes
